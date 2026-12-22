@@ -1,3 +1,4 @@
+import logging
 import hashlib
 import time
 from urllib.parse import urlparse
@@ -5,8 +6,9 @@ from http.client import HTTPSConnection
 from email.message import Message
 from base64 import b64decode
 
-from src.config import OUTPUT_DIR, EnsureDirs
+from src.config import RELEASE_DIR, Dirs
 
+log = logging.getLogger(__name__)
 
 class Progress:
     def __init__(self, total_byte_size: int, bar_width: int = 20):
@@ -148,7 +150,7 @@ class Downloader:
             "checksum": checksum,
         }
 
-    def download(self, max_redirects: int = 5, chunk_size: int = 65536) -> str:
+    def download(self, chunk_size: int = 65536) -> str:
         url_info = self._fetch_remote_info()
         self.connection.request("GET", self.path)
         response = self.connection.getresponse()
@@ -156,10 +158,10 @@ class Downloader:
         if response.status != 200:
             raise RuntimeError(response.status, response.reason)
 
-        EnsureDirs.output_dir()
+        Dirs.Ensure.release_dir()
         name: str = url_info["name"]
-        file_path = OUTPUT_DIR / name
-        temp_path = OUTPUT_DIR / f"{name}.part"
+        file_path = RELEASE_DIR / name
+        temp_path = RELEASE_DIR / f"{name}.part"
 
         md5_hasher = hashlib.md5()
         total_bytes: int = 0

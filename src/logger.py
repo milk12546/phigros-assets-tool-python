@@ -1,11 +1,11 @@
 import logging
 from pathlib import Path
 
-from src.config import EnsureDirs
+from src.config import Dirs
 
 
 def setup_logging(output_file: Path, level: int = logging.DEBUG) -> None:
-    EnsureDirs.logs_dir()
+    Dirs.Ensure.logs_dir()
     root = logging.getLogger()
     if root.handlers:
         return
